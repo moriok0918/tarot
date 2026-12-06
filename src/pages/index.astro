@@ -33,11 +33,10 @@ const webAppLd = {
 <Layout title={title} description={description} ldJson={webAppLd}>
   <main class="min-h-[100dvh]">
     <section class="sr-only">
-      <h1>内省のためのライダー・ウェイト・スミス・タロット</h1>
       <p>
         TarotScryer（タロットスクライヤー）は、RWS タロットを使って今日のメッセージを受け取れる無料の Web サービスです。1枚引き・3枚引き（状況・課題・助言）で、Method of Levels（MOL）を織り交ぜた現実的で心理学的な解釈を提供します。
       </p>
     </section>
-    <TarotApp client:only="react" />
+    <TarotApp client:load />
   </main>
 </Layout>

@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import type { DrawnCard, SpreadType } from './TarotApp';
+import { trackEvent } from '@/lib/analytics';
 
 interface Props {
   spread: SpreadType | null;
@@ -78,6 +79,7 @@ export default function ReadingResult({ spread, drawnCards, reading, isStreaming
     link.href = dataUrl;
     link.download = getFileName();
     link.click();
+    trackEvent('save_image', { spread_type: spread ?? 'unknown' });
   };
 
   const handleShare = async () => {
@@ -92,6 +94,7 @@ export default function ReadingResult({ spread, drawnCards, reading, isStreaming
           title: 'TarotScryer',
           text: 'タロットのリーディング結果',
         });
+        trackEvent('share', { method: 'web_share_api', spread_type: spread ?? 'unknown' });
         return;
       }
     } catch (e) {
@@ -105,6 +108,7 @@ export default function ReadingResult({ spread, drawnCards, reading, isStreaming
     link.href = dataUrl;
     link.download = getFileName();
     link.click();
+    trackEvent('share', { method: 'download_fallback', spread_type: spread ?? 'unknown' });
   };
 
   return (

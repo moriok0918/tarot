@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TarotCard } from '@/lib/tarotData';
 import { CARDS } from '@/lib/tarotData';
+import { trackEvent } from '@/lib/analytics';
 import SpreadSelector from './SpreadSelector';
 import WorryInput from './WorryInput';
 import CardPicker from './CardPicker';
@@ -71,6 +72,7 @@ export default function TarotApp() {
     setReading('');
     setError(null);
     setIsStreaming(false);
+    trackEvent('select_spread', { spread_type: selected });
   };
 
   const handlePickCard = (index: number) => {
@@ -93,6 +95,13 @@ export default function TarotApp() {
     };
     const updatedDrawn = [...drawnCards, drawn];
     setDrawnCards(updatedDrawn);
+    trackEvent('card_drawn', {
+      spread_type: spread,
+      card_slug: drawn.card.slug,
+      card_name: drawn.card.name,
+      reversed: drawn.reversed,
+      position: drawn.position + 1,
+    });
 
     if (updatedDrawn.length === needed) {
       const flipDelay = needed === 1 ? 900 : 600;
@@ -218,6 +227,11 @@ export default function TarotApp() {
       }
 
       setReading(readingText);
+      trackEvent('reading_complete', {
+        spread_type: currentSpread,
+        card_count: cards.length,
+        attempt,
+      });
     } catch (e) {
       const err = e as { name?: string; message?: string };
       if (err.name === 'AbortError') {
@@ -239,6 +253,11 @@ export default function TarotApp() {
         }, delay);
       } else {
         setError('占い師が混雑しています。少し時間をおいてからもう一度お試しください。');
+        trackEvent('reading_error', {
+          spread_type: currentSpread,
+          card_count: cards.length,
+          attempts: maxRetries,
+        });
       }
     } finally {
       if (!willRetry) {
